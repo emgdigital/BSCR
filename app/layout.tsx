@@ -3,7 +3,10 @@
 import "./globals.css";
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import { supabase } from '@/utils/supabase'; // Ensure this path is correct
+import { SITE_LOCKED } from '@/utils/siteLock';
+import { LockedButton, LockedDialog, LockIcon } from '@/components/SiteLock';
 
 // --- UPDATED COMPONENT: LEGAL GATEKEEPER ---
 function LegalGatekeeper({ userId }: { userId: string }) {
@@ -98,6 +101,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const [isMenuOpen, setIsMenuOpen] = useState(false); // New state for mobile menu
   const [user, setUser] = useState<any>(null); // Track auth state
 
+  const pathname = usePathname();
+
   const goldWhiteGold = "bg-gradient-to-r from-[#D1A546] via-white to-[#D1A546]";
   const goldTextClass = `text-transparent bg-clip-text ${goldWhiteGold}`;
 
@@ -147,7 +152,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
 
         {/* --- GLOBAL NAVBAR --- */}
-        <nav className="fixed top-0 w-full z-50 bg-black/80 backdrop-blur-xl border-b border-white/5">
+        <nav data-snow-ledge className="fixed top-0 w-full z-50 bg-black/80 backdrop-blur-xl border-b border-white/5">
           <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
             <a href="/" className="relative h-10 w-32 md:w-44 flex items-center z-50">
               <Image src="/logowebsmall.png" alt="BSWC Logo" fill className="object-contain object-left" />
@@ -155,13 +160,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
             {/* Desktop Links */}
             <div className="hidden lg:flex gap-8 text-[11px] uppercase tracking-[0.25em] font-semibold text-gray-300">
-              {navLinks.map((link) => (
+              {navLinks.map((link) => SITE_LOCKED && link.href !== '/' ? (
+                <LockedButton key={link.name} className="flex items-center gap-1.5 uppercase tracking-[0.25em] font-semibold italic hover:text-[#D1A546] transition-all">
+                  {link.name} <LockIcon />
+                </LockedButton>
+              ) : (
                 <a key={link.name} href={link.href} className="hover:text-[#D1A546] transition-all italic underline-offset-8 hover:underline">
                   {link.name}
                 </a>
               ))}
               {/* Show Dashboard tab only if user is logged in */}
-              {user && (
+              {!SITE_LOCKED && user && (
                 <a href="/dashboard" className="text-[#D1A546] hover:text-white transition-all italic underline-offset-8 hover:underline">
                   Dashboard
                 </a>
@@ -169,6 +178,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
 
             {/* Desktop Button - Condition applied here */}
+            {SITE_LOCKED ? (
+              <div className="hidden lg:block">
+                <LockedButton bubble="belowRight" className={`flex items-center p-px rounded-full ${goldWhiteGold} transition-all hover:shadow-[0_0_20px_rgba(209,165,70,0.4)]`}>
+                  <span className="bg-[#3A0353] px-6 py-2.5 rounded-full flex items-center gap-2">
+                    <LockIcon size={14} />
+                    <span className={`text-[10px] font-bold tracking-widest ${goldTextClass}`}>PARTICIPANT LOGIN</span>
+                  </span>
+                </LockedButton>
+              </div>
+            ) : (
             <a 
               href={user ? "/dashboard" : "/register"} 
               className={`hidden lg:flex items-center gap-2 p-px rounded-full ${goldWhiteGold} transition-all hover:shadow-[0_0_20px_rgba(209,165,70,0.4)]`}
@@ -191,10 +210,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </span>
               </div>
             </a>
+            )}
 
             {/* Mobile Menu Toggle Button */}
             <button 
               onClick={() => setIsMenuOpen(!isMenuOpen)}
+              aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
               className="lg:hidden z-50 p-2 text-gray-300 hover:text-[#D1A546] transition-colors"
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -210,7 +231,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {/* Mobile Menu Dropdown */}
           <div className={`lg:hidden absolute top-20 left-0 w-full bg-black/95 backdrop-blur-2xl border-b border-white/10 transition-all duration-300 ease-in-out ${isMenuOpen ? 'opacity-100 visible h-auto pb-10' : 'opacity-0 invisible h-0 overflow-hidden'}`}>
             <div className="flex flex-col items-center gap-6 pt-10">
-              {navLinks.map((link) => (
+              {navLinks.map((link) => SITE_LOCKED && link.href !== '/' ? (
+                <LockedButton key={link.name} className="flex items-center gap-2 py-1 text-[12px] uppercase tracking-[0.3em] font-bold text-gray-300">
+                  {link.name} <LockIcon />
+                </LockedButton>
+              ) : (
                 <a 
                   key={link.name} 
                   href={link.href} 
@@ -222,6 +247,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               ))}
               
               {/* Dynamic Mobile Button */}
+              {SITE_LOCKED ? (
+                <LockedButton className={`mt-4 flex items-center p-px rounded-full ${goldWhiteGold}`}>
+                  <span className="bg-[#3A0353] px-8 py-3 rounded-full flex items-center gap-2">
+                    <LockIcon size={14} />
+                    <span className={`text-[10px] font-bold tracking-widest ${goldTextClass}`}>Participants area</span>
+                  </span>
+                </LockedButton>
+              ) : (
               <a 
                 href={user ? "/dashboard" : "/register"} 
                 onClick={() => setIsMenuOpen(false)}
@@ -244,6 +277,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   </span>
                 </div>
               </a>
+              )}
             </div>
           </div>
         </nav>
@@ -252,11 +286,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="relative z-10">
           {children}
           {/* TRIGGER LEGAL GATEKEEPER IF USER IS LOGGED IN */}
-          {user && <LegalGatekeeper userId={user.id} />}
+          {!SITE_LOCKED && user && <LegalGatekeeper userId={user.id} />}
         </div>
+        {SITE_LOCKED && <LockedDialog />}
 
         {/* --- GLOBAL FOOTER --- */}
-        <footer className="relative z-10 border-t border-white/5 bg-black/50 backdrop-blur-sm py-12 mt-20">
+        {!(SITE_LOCKED && pathname === '/') && <footer className="relative z-10 border-t border-white/5 bg-black/50 backdrop-blur-sm py-12 mt-20">
           <div className="max-w-7xl mx-auto px-6">
             <div className="flex flex-col md:flex-row justify-between items-start gap-8 text-left">
               <div>
@@ -299,7 +334,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <p className="text-[8px] tracking-[0.5em] uppercase text-gray-700 italic text-left">Evolution through movement and art</p>
             </div>
           </div>
-        </footer>
+        </footer>}
 
         {/* --- GLOBAL GDPR COOKIE BANNER --- */}
         {showCookies && (

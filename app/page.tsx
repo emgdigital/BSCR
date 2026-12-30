@@ -3,17 +3,19 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import ConstructionCrew from '@/components/ConstructionCrew';
+import SnowScene from '@/components/SnowScene';
+import TapedNotice from '@/components/TapedNotice';
+import { LockedButton, LockIcon } from '@/components/SiteLock';
+import { SITE_LOCKED } from '@/utils/siteLock';
 
 export default function Home() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [showCookies, setShowCookies] = useState(false);
-  
   const [timeLeft, setTimeLeft] = useState({
     days: 0, hours: 0, minutes: 0, seconds: 0
   });
 
   useEffect(() => {
-    const targetDate = new Date("April 4, 2026 19:30:00").getTime();
+    const targetDate = new Date("2027-04-02T16:00:00+03:00").getTime(); // 16:00 in Bucharest
     const interval = setInterval(() => {
       const now = new Date().getTime();
       const distance = targetDate - now;
@@ -29,19 +31,6 @@ export default function Home() {
     }, 1000);
     return () => clearInterval(interval);
   }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setShowCookies(true), 1500);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const navLinks = [
-    { name: 'Home', href: '/home' },
-    { name: 'Format', href: '/format' },
-    { name: 'Qualifiers', href: '/qualifiers' },
-    { name: 'Winners', href: '/winners' },
-    { name: 'Guidelines', href: '/guidelines' },
-  ];
 
   const goldWhiteGold = "bg-gradient-to-r from-[#D1A546] via-white to-[#D1A546]";
   const goldTextClass = `text-transparent bg-clip-text ${goldWhiteGold}`;
@@ -70,58 +59,27 @@ export default function Home() {
   ];
 
   return (
-    <div className="min-h-screen bg-black text-white font-sans selection:bg-[#D1A546]/30 overflow-x-hidden relative scroll-smooth">
+    <div className="min-h-svh text-white font-sans selection:bg-[#D1A546]/30 overflow-x-hidden relative scroll-smooth">
       
-      <div className="fixed inset-0 z-0 pointer-events-none">
-        <Image src="/weblogo2.png" alt="Bachata Background" fill className="object-cover opacity-50 blur-[2px]" priority />
-        <div className="absolute inset-0 bg-linear-to-b from-black via-black/50 to-black" />
-      </div>
-
-      <nav className="fixed top-0 w-full z-50 bg-black/60 backdrop-blur-xl border-b border-white/5">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <div className="relative h-10 w-32 md:w-44 flex items-center">
-            <Image src="/logowebsmall.png" alt="BSWC Logo" fill className="object-contain object-left" />
-          </div>
-
-          <div className="hidden lg:flex gap-8 text-[11px] uppercase tracking-[0.25em] font-semibold text-gray-300">
-            {navLinks.map((link) => (
-              <a key={link.name} href={link.href} className="hover:text-[#D1A546] transition-all italic underline-offset-8 hover:underline">{link.name}</a>
-            ))}
-          </div>
-
-          {/* Fixed Participant Area Button */}
-          <Link href="/register" className={`hidden lg:flex items-center gap-2 p-px rounded-full ${goldWhiteGold} transition-all hover:shadow-[0_0_20px_rgba(97,7,170,0.8)]`}>
-            <div className="bg-[#3A0353] px-6 py-2.5 rounded-full flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D1A546" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="5" y="11" width="14" height="10" rx="2" ry="2"></rect>
-                <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
-              </svg>
-              <span className={`text-[10px] font-bold tracking-widest ${goldTextClass}`}>PARTICIPANT AREA</span>
-            </div>
-          </Link>
-
-          <button className="lg:hidden text-[#D1A546] text-2xl" onClick={() => setIsMenuOpen(true)}>☰</button>
-        </div>
-      </nav>
-
-      <main className="relative z-10 pt-48 pb-20 flex flex-col items-center justify-center px-6 text-center min-h-screen">
+      <main className={`relative z-10 flex flex-col items-center px-6 text-center ${SITE_LOCKED ? 'min-h-svh overflow-hidden touch-pan-y pt-[clamp(6.4rem,13vh,7.5rem)] pb-[clamp(4.4rem,10vh,12rem)]' : 'min-h-screen justify-center pt-48 pb-20'}`}>
+        {SITE_LOCKED && <><ConstructionCrew /><SnowScene /></>}
         
-        <div className="inline-block px-6 py-2 border-2 border-[#3A0353] rounded-sm mb-10 bg-[#6107AA]/5 shadow-[0_0_15px_rgba(97,7,170,0.6)]">
-          <h2 className="text-white tracking-[0.5em] font-bold uppercase text-[10px] md:text-xs">
-            Bachata Romanian Internal League 2026
+        <div data-snow="box" className="relative inline-block px-6 py-2 border-2 border-[#3A0353] rounded-sm mb-[min(2.5rem,2vh)] bg-[#6107AA]/5 shadow-[0_0_15px_rgba(97,7,170,0.6)]">
+          <h2 className="text-white tracking-[0.12em] sm:tracking-[0.5em] font-bold uppercase text-[10px] md:text-xs">
+            Bachata Romanian Internal League 2027
           </h2>
         </div>
 
-        <h1 className="font-mortend text-2xl md:text-[5rem] font-black mb-12 italic uppercase leading-[0.9] tracking-tighter pt-8 overflow-visible select-none">
-          <span className="text-transparent bg-clip-text bg-linear-to-b from-white to-[#3A0353] block px-4 py-2">
+        <h1 className="font-mortend relative whitespace-nowrap text-[min(5rem,8.5vh,5.4vw)] font-black mb-[min(3rem,3vh)] italic uppercase leading-[0.9] tracking-tighter pt-[min(2rem,2vh)] overflow-visible select-none">
+          <span data-snow="text" className="text-transparent bg-clip-text bg-linear-to-b from-white to-[#3A0353] block px-4 py-2">
             Bachata Social Cup
           </span>
-          <span className="font-mortend bg-clip-text text-white block px-4 py-2">
+          <span data-snow="text" className="font-mortend bg-clip-text text-white block px-4 py-2">
             Romania
           </span>
         </h1>
 
-        <div className="flex gap-4 md:gap-10 justify-center mb-16 flex-wrap">
+        <div className="flex gap-2 md:gap-10 justify-center mb-[min(4rem,3vh)] flex-wrap relative">
           {[
             { label: 'Days', value: timeLeft.days },
             { label: 'Hours', value: timeLeft.hours },
@@ -129,12 +87,36 @@ export default function Home() {
             { label: 'Sec', value: timeLeft.seconds }
           ].map((unit) => (
             <div key={unit.label} className="flex flex-col items-center min-w-17.5">
-              <span className="text-2xl md:text-4xl font-black text-white">{unit.value}</span>
+              <span data-snow="text" data-counter className="text-2xl md:text-4xl font-black text-white">{unit.value}</span>
               <span className="text-[11px] uppercase tracking-widest text-[#D1A546] font-bold">{unit.label}</span>
             </div>
           ))}
         </div>
 
+        {SITE_LOCKED ? (
+          <>
+            <TapedNotice>
+              {/* Same lettering as the navigation bar; the handle and email stay lowercase so they can be copied as written. */}
+              <div className="text-xs font-semibold uppercase italic leading-[1.6] tracking-[0.04em] md:leading-[1.75] text-gray-100 [font-family:Arial,Helvetica,sans-serif] md:text-[13px] md:tracking-[0.14em]">
+                <p className="mb-1.5 text-[13px] text-white text-balance md:whitespace-nowrap md:text-[14px] md:tracking-[0.04em] lg:text-[15px]">We are working on improving all the changes towards the <span className="whitespace-nowrap">2027-2028</span> season</p>
+                <p>
+                  Thank you for your understanding! For any information you can contact us in IG:{' '}
+                  <a href="https://instagram.com/bachatasocialcup.ro" target="_blank" rel="noopener noreferrer" className="normal-case tracking-[0.04em] text-[#F0C868] underline underline-offset-4 hover:text-white">@bachatasocialcup.ro</a>{' '}
+                  or at email:{' '}
+                  <a href="mailto:bachatasocialcupro@gmail.com" className="normal-case tracking-[0.04em] text-[#F0C868] underline underline-offset-4 hover:text-white">bachatasocialcupro@gmail.com</a>
+                </p>
+              </div>
+            </TapedNotice>
+
+            <LockedButton bubble="above" className={`relative p-[1.5px] rounded-full ${goldWhiteGold} transition-all hover:shadow-[0_0_25px_rgba(97,7,170,0.9)] active:scale-95`}>
+              <span data-snow="box" className="bg-[#3A0353] py-[clamp(0.75rem,1.8vh,1rem)] px-10 rounded-full flex items-center gap-2.5">
+                <LockIcon size={14} />
+                <span className={`text-[12px] font-black uppercase italic tracking-widest ${goldTextClass}`}>Register for Qualifiers</span>
+              </span>
+            </LockedButton>
+          </>
+        ) : (
+          <>
         {/* Fixed Hero Registration Button */}
         <Link href="/register" className={`relative p-[1.5px] rounded-full ${goldWhiteGold} transition-all hover:scale-105 hover:shadow-[0_0_25px_rgba(97,7,170,0.9)] active:scale-95`}>
           <div className="bg-[#3A0353] py-4 px-12 rounded-full">
@@ -154,8 +136,18 @@ export default function Home() {
             </svg>
           </a>
         </div>
+          </>
+        )}
+        {SITE_LOCKED && (
+          <nav aria-label="Legal" className="absolute inset-x-0 bottom-3 z-30 flex justify-center gap-5 text-xs font-medium text-[#3A0353]">
+            <a href="/privacy" className="underline-offset-4 hover:underline">Privacy Policy</a>
+            <a href="/terms" className="underline-offset-4 hover:underline">Terms &amp; Conditions</a>
+            <a href="/waiver" className="underline-offset-4 hover:underline">Liability Waiver</a>
+          </nav>
+        )}
       </main>
 
+      {!SITE_LOCKED && <>
       <section id="league-info" className="relative z-10 py-32 px-6 bg-black/40 backdrop-blur-sm scroll-mt-20">
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
@@ -250,6 +242,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      </>}
     </div>
   );
 }

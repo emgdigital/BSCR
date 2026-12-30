@@ -1,5 +1,11 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+import type { NextConfig } from 'next';
+import { LOCKED_ROUTES, SITE_LOCKED } from './utils/siteLock';
+
+const nextConfig: NextConfig = {
+  async redirects() {
+    if (!SITE_LOCKED) return [];
+    return LOCKED_ROUTES.map((source) => ({ source, destination: '/?locked=1', permanent: false }));
+  },
   images: {
     remotePatterns: [
       {
@@ -14,4 +20,4 @@ const nextConfig = {
   },
 };
 
-module.exports = nextConfig;
+export default nextConfig;

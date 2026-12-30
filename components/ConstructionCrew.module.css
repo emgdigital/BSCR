@@ -1,0 +1,75 @@
+/* --u is the size of one drawing unit. A worker is about 50 units tall. */
+.world { --u: 0.46px; }
+.site, .middle { position: absolute; bottom: 56px; height: auto; width: calc(480 * var(--u)); }
+.middle { left: 50%; transform: translateX(-50%); display: none; }
+.site { overflow: visible; }
+/* Back layers: each sits higher and further away, and a veil of haze dims everything behind it. */
+.back { position: absolute; bottom: 56px; left: 50%; transform: translateX(-50%); width: max(100%, calc(1440 * var(--u))); max-width: none; height: auto; }
+.haze { position: absolute; inset: auto 0 0; height: calc(460 * var(--u) + 56px); background: linear-gradient(transparent, rgb(20 10 32 / 0.5) 35%); }
+.hazeNear { background: linear-gradient(transparent, rgb(16 7 27 / 0.68) 30%); }
+.backWalker { position: absolute; bottom: 0; left: 0; width: calc(58 * var(--u)); will-change: transform; }
+.walker, .vehicle { position: absolute; bottom: 0; left: 0; will-change: transform; }
+.walker { width: calc(72 * var(--u)); }
+.vehicle { width: calc(82 * var(--u)); }
+
+/* Phones: the two tall sites fill the width, so skip what sits between them. */
+@media (max-width: 767px) {
+  .low { display: none; }
+}
+/* Short phones have no room for the tall sites: show the ground crew instead. */
+@media (max-width: 767px) and (max-height: 790px) {
+  .tall { display: none; }
+  .middle { display: block; }
+}
+@media (min-width: 768px) {
+  .world { --u: clamp(0.72px, min(0.0696vw, 0.118vh), 1.25px); }
+}
+@media (min-width: 1024px) {
+  .middle { display: block; }
+}
+
+/* --beat shifts each worker's start so nobody moves in sync. */
+.dig, .lay, .hammer, .point, .boom, .bucket, .swing, .dance, .stepA, .stepB, .climb, .shake {
+  animation: 1.8s ease-in-out infinite;
+  animation-delay: var(--beat, 0s);
+}
+.dig { animation-name: dig; }
+.lay { animation-name: lay; animation-duration: 1.6s; }
+.hammer { animation-name: hammer; animation-duration: 0.8s; }
+.point { animation-name: point; animation-duration: 3s; }
+.shake { animation-name: shake; animation-duration: 0.24s; animation-timing-function: steps(1); }
+.boom { animation-name: boom; animation-duration: 5s; }
+.bucket { animation-name: bucket; animation-duration: 5s; }
+.swing { animation-name: swing; animation-duration: 4s; }
+.dance { animation-name: dance; animation-duration: 3.2s; }
+.climb { animation-name: climb; animation-duration: 9s; }
+.stepA { animation-name: step; animation-duration: 0.7s; animation-direction: alternate; }
+.stepB { animation-name: step; animation-duration: 0.7s; animation-direction: alternate-reverse; }
+.drum { animation: drum 1.4s linear infinite; }
+.beacon { animation: beacon 1s steps(2, jump-none) infinite; }
+
+/* Billboard lights: one change every half second, well under the three flashes a second that can trigger seizures. */
+.flashA { animation: flash 1s steps(1) infinite; }
+.flashB { animation: flash 1s steps(1) -0.5s infinite; }
+.flashGlow { animation: glow 2s ease-in-out infinite; }
+
+@keyframes flash { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes glow { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+@keyframes dig { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(12deg); } }
+@keyframes shake { 0% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+@keyframes lay { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-20deg); } }
+@keyframes hammer { 0%, 100% { transform: rotate(-38deg); } 50% { transform: rotate(14deg); } }
+@keyframes point { 0%, 60%, 100% { transform: rotate(0); } 80% { transform: rotate(-24deg); } }
+@keyframes boom { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(7deg); } }
+@keyframes bucket { 0%, 100% { transform: rotate(12deg); } 50% { transform: rotate(-22deg); } }
+@keyframes swing { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes dance { 0%, 100% { transform: translateX(-26px) rotate(-3deg); } 25% { transform: translateX(-8px) rotate(3deg); } 50% { transform: translateX(26px) rotate(-3deg); } 75% { transform: translateX(8px) rotate(3deg); } }
+/* Local units: one floor is 62 / 0.36, about 172. */
+@keyframes climb { 0%, 6% { transform: translateY(0); } 46%, 54% { transform: translateY(-120px); } 94%, 100% { transform: translateY(0); } }
+@keyframes drum { to { transform: translateX(-26px); } }
+@keyframes beacon { from { opacity: 1; } to { opacity: 0.25; } }
+@keyframes step { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .world * { animation: none !important; }
+}
